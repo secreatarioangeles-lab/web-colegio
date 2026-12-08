@@ -1,0 +1,40 @@
+media:
+  - name: imagenes
+    label: Imágenes de actividades
+    input: public/images/actividades
+    output: /images/actividades
+    rename: safe
+    extensions: [jpg, jpeg, png, webp]
+
+content:
+  - name: actividades
+    label: Actividades
+    type: collection
+    path: src/content/actividades
+    filename: "{primary}.md"
+    view:
+      fields: [titulo, fecha]
+      default: { sort: fecha, order: desc }
+    fields:
+      - name: titulo
+        label: Título
+        type: string
+        required: true
+      - name: fecha
+        label: Fecha
+        type: date
+        required: true
+      - name: resumen
+        label: Resumen corto
+        type: text
+        required: true
+      - name: imagen
+        label: Imagen principal
+        type: image
+        options:
+          media: imagenes
+      - name: body
+        label: Contenido
+        type: rich-text
+        options:
+          media: false
