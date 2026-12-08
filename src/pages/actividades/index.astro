@@ -1,0 +1,24 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+import { link } from "../../utils/rutas.js";
+
+const actividades = (await getCollection("actividades")).sort(
+  (a, b) => b.data.fecha.valueOf() - a.data.fecha.valueOf()
+);
+const fmt = (d: Date) =>
+  d.toLocaleDateString("es-CO", { dateStyle: "long", timeZone: "UTC" });
+---
+<Layout title="Actividades">
+  <h1>Actividades</h1>
+  <div class="tarjetas">
+    {actividades.map((a) => (
+      <a class="tarjeta" href={link(`actividades/${a.id}`)} style="text-decoration:none;color:inherit">
+        {a.data.imagen && <img src={link(a.data.imagen)} alt={a.data.titulo} style="width:100%;border-radius:6px" />}
+        <h3>{a.data.titulo}</h3>
+        <small>{fmt(a.data.fecha)}</small>
+        <p>{a.data.resumen}</p>
+      </a>
+    ))}
+  </div>
+</Layout>

@@ -1,0 +1,21 @@
+---
+import { getCollection, render } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+import { link } from "../../utils/rutas.js";
+
+export async function getStaticPaths() {
+  const actividades = await getCollection("actividades");
+  return actividades.map((a) => ({ params: { id: a.id }, props: { a } }));
+}
+
+const { a } = Astro.props;
+const { Content } = await render(a);
+const fecha = a.data.fecha.toLocaleDateString("es-CO", { dateStyle: "long", timeZone: "UTC" });
+---
+<Layout title={a.data.titulo}>
+  <p><a href={link("actividades")}>← Volver a actividades</a></p>
+  <h1>{a.data.titulo}</h1>
+  <small>{fecha}</small>
+  {a.data.imagen && <img src={link(a.data.imagen)} alt={a.data.titulo} style="max-width:100%;border-radius:8px;margin:1rem 0" />}
+  <Content />
+</Layout>
