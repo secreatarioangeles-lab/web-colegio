@@ -1,12 +1,52 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { link } from "../utils/rutas.js";
+import { LEMA, NOMBRE, FUNDACION } from "../data/colegio.js";
+
+const foto = (n: string) => link(`images/colegio/${n}`);
 ---
-<Layout title="Nosotros">
-  <h1>Nosotros</h1>
-  <h2>Misión</h2>
-  <p>Texto de la misión del colegio.</p>
-  <h2>Visión</h2>
-  <p>Texto de la visión del colegio.</p>
-  <h2>Historia</h2>
-  <p>Breve historia de la institución.</p>
+<Layout title="Nosotros" banner="Nosotros" subtitulo={LEMA} imagen="images/colegio/foto03.jpg">
+  <!-- FUNDACIÓN -->
+  <div class="dos" style="margin-bottom:5rem">
+    <div class="reveal-izq">
+      <span class="rotulo">La fundación</span>
+      <h2 class="titulo-grande">{FUNDACION}</h2>
+      <p>La Fundación FECADI (Fundación Etnoeducativa y Cultural Ángeles de Dios) es una organización comprometida con la transformación social de comunidades vulnerables, mediante procesos educativos, culturales y espirituales que dignifican la vida y fortalecen la identidad individual y colectiva.</p>
+      <p>Nacemos con el propósito de brindar oportunidades reales de desarrollo a niños, jóvenes y familias, promoviendo una formación integral que reconozca la diversidad, valore la riqueza pluricultural de Colombia y fomente proyectos de vida con sentido, justicia y compromiso social.</p>
+      <p>Desde un enfoque etnoeducativo, humano e inclusivo, trabajamos por una sociedad más equitativa, donde cada cultura, saber y expresión tengan un lugar digno en la construcción de un país reconciliado, en paz y lleno de esperanza.</p>
+    </div>
+    <div class="arco-foto reveal-der" style="justify-self:center">
+      <img src={foto("foto04.jpg")} alt="Comunidad de la fundación FECADI" loading="lazy" />
+    </div>
+  </div>
+
+  <!-- COLEGIO -->
+  <div class="dos" style="margin-bottom:2rem">
+    <div class="arco-foto reveal-izq" style="justify-self:center">
+      <img src={foto("foto01.jpg")} alt={`Comunidad del ${NOMBRE}`} loading="lazy" />
+    </div>
+    <div class="reveal-der">
+      <span class="rotulo">El colegio</span>
+      <h2 class="titulo-grande">{NOMBRE}</h2>
+      <p><strong>Fundación Ángeles de Dios, un espacio donde la educación y la cultura se entrelazan para formar futuros brillantes.</strong></p>
+      <p>Nuestra misión en el aula es promover la educación integral y el respeto por nuestras raíces culturales en cada estudiante.</p>
+      <a class="boton" href={link("contacto")} data-magnetico>Escríbenos <span class="flecha">→</span></a>
+    </div>
+  </div>
 </Layout>
+
+<section class="bloque verde" style="margin-top:3rem">
+  <div class="contenedor dos-col">
+    <div class="reveal-izq">
+      <span class="rotulo">Misión</span>
+      <p class="cita">Fortalecer el desarrollo integral de niños, jóvenes y familias en contextos vulnerables y no vulnerables, a través de procesos formativos de alta calidad que integren la cultura, la identidad y la espiritualidad como herramientas de transformación social.</p>
+      <p>Desde un enfoque plural e incluyente, promovemos proyectos de vida con sentido, justicia y pertenencia, formando personas éticas, solidarias y capaces de afrontar los desafíos de una sociedad en cambio constante, mientras valoran y preservan la riqueza cultural de sus territorios.</p>
+    </div>
+    <div class="reveal-der">
+      <span class="rotulo">Visión</span>
+      <p class="cita">La Fundación FECADI se proyecta como un referente nacional en la promoción del desarrollo integral de comunidades vulnerables, formando ciudadanos comprometidos con la paz, la equidad y la transformación social.</p>
+      <p>Nuestra visión se fundamenta en el fortalecimiento de los valores culturales y espirituales, reconociendo y afianzando la riqueza pluricultural de Colombia como base para la construcción de una sociedad justa y solidaria.</p>
+      <p>A través de programas educativos, sociales y comunitarios, transformaremos las realidades de familias y territorios, brindando herramientas que permitan acceder a oportunidades dignas, especialmente en el ámbito educativo y cultural. Soñamos con un país en el que todas las culturas sean valoradas y respetadas, y donde cada persona, desde su identidad y origen, contribuya al bienestar colectivo y al tejido de una nación plural, reconciliada y en constante evolución.</p>
+    </div>
+  </div>
+</section>

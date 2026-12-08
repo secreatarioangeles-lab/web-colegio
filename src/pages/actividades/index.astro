@@ -9,8 +9,7 @@ const actividades = (await getCollection("actividades")).sort(
 const fmt = (d: Date) =>
   d.toLocaleDateString("es-CO", { dateStyle: "long", timeZone: "UTC" });
 ---
-<Layout title="Actividades">
-  <h1>Actividades</h1>
+<Layout title="Actividades" banner="Actividades" subtitulo="Lo que vivimos en nuestra comunidad educativa">
   <div class="tarjetas">
     {actividades.map((a) => (
       <a class="tarjeta" href={link(`actividades/${a.id}`)} style="text-decoration:none;color:inherit">

@@ -15,8 +15,7 @@ for (const d of docs) {
 const fmt = (d: Date) =>
   d.toLocaleDateString("es-CO", { dateStyle: "long", timeZone: "UTC" });
 ---
-<Layout title="Documentos">
-  <h1>Documentos</h1>
+<Layout title="Documentos" banner="Documentos" subtitulo="Documentos oficiales para visualizar y descargar">
   <p>Aquí puedes ver y descargar los documentos oficiales del colegio.</p>
 
   {docs.length === 0 && <p>Aún no hay documentos publicados.</p>}

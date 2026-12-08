@@ -1,72 +1,307 @@
 ---
-const { title = "Inicio" } = Astro.props;
-const NOMBRE = "Nombre del Colegio";
-const base = import.meta.env.BASE_URL;
-const link = (p = "") => `${base}/${p}`.replace(/\/+/g, "/");
+import "../styles/global.css";
+import Redes from "../components/Redes.astro";
+import { link } from "../utils/rutas.js";
+import {
+  SIGLA, NOMBRE, FUNDACION, LEMA, DIRECCION,
+  TELEFONO, TELEFONO_LINK, CORREO, MAPA_LINK,
+} from "../data/colegio.js";
+
+const {
+  title = "Inicio",
+  completo = false,
+  banner = "",
+  subtitulo = "",
+  imagen = "images/colegio/foto01.jpg",
+} = Astro.props;
+
 const menu = [
-  { texto: "Inicio", ruta: "" },
-  { texto: "Nosotros", ruta: "nosotros" },
-  { texto: "Actividades", ruta: "actividades" },
-  { texto: "Documentos", ruta: "documentos" },
-  { texto: "Contacto", ruta: "contacto" },
+  { texto: "Inicio", ruta: "", cta: false },
+  { texto: "Nosotros", ruta: "nosotros", cta: false },
+  { texto: "Actividades", ruta: "actividades", cta: false },
+  { texto: "Documentos", ruta: "documentos", cta: false },
+  { texto: "Contacto", ruta: "contacto", cta: true },
 ];
+
+const norm = (p: string) => p.replace(/\/+$/, "");
+const actual = norm(Astro.url.pathname);
+const esActivo = (ruta: string) => {
+  const href = norm(link(ruta));
+  return actual === href || (ruta !== "" && actual.startsWith(href + "/"));
+};
+const claseMain = completo ? "" : banner ? "contenedor pagina" : "contenedor pagina sin-banner";
 ---
 <!doctype html>
 <html lang="es">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} | {NOMBRE}</title>
+    <meta name="description" content={`${LEMA} ${FUNDACION} - ${NOMBRE}.`} />
+    <title>{title} | {SIGLA} - {NOMBRE}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,800;9..144,900&display=swap" rel="stylesheet" />
+    <script is:inline>document.documentElement.classList.add("js");</script>
   </head>
   <body>
-    <header>
-      <div class="contenedor barra">
-        <a class="marca" href={link()}>{NOMBRE}</a>
-        <nav>
-          {menu.map((m) => <a href={link(m.ruta)}>{m.texto}</a>)}
+    <div class="progreso" id="progreso"></div>
+    <div class="aro" id="aro"></div>
+
+    <header class="encabezado" id="encabezado">
+      <div class="barra">
+        <a class="marca" href={link()}>
+          <img class="marca-logo" src={link("images/colegio/logo.png")} alt="" />
+          <span class="marca-texto">
+            <strong>{SIGLA}</strong>
+            <span>{NOMBRE}</span>
+          </span>
+        </a>
+        <button class="hamburguesa" id="hamburguesa" aria-label="Abrir menú" aria-expanded="false">☰</button>
+        <nav class="menu" id="menu">
+          {menu.map((m) => (
+            <a href={link(m.ruta)} class={`${esActivo(m.ruta) ? "activo" : ""} ${m.cta ? "cta" : ""}`}>{m.texto}</a>
+          ))}
         </nav>
       </div>
     </header>
 
-    <main class="contenedor">
+    {banner && (
+      <section class="cabecera">
+        <div class="contenedor cabecera-grid">
+          <div>
+            <nav class="migas"><a href={link()}>Inicio</a> / {banner}</nav>
+            <h1>{banner}</h1>
+            {subtitulo && <p class="cabecera-sub">{subtitulo}</p>}
+          </div>
+          <div class="cabecera-foto">
+            <img src={link(imagen)} alt="" />
+          </div>
+        </div>
+      </section>
+    )}
+
+    <main class={claseMain}>
       <slot />
     </main>
 
-    <footer>
+    <footer class="pie">
       <div class="contenedor">
-        <p>© {new Date().getFullYear()} {NOMBRE}. Todos los derechos reservados.</p>
+        <div class="pie-grid">
+          <div>
+            <h4>{FUNDACION}</h4>
+            <p>{NOMBRE}</p>
+            <p>{LEMA}</p>
+            <Redes />
+          </div>
+          <div>
+            <h4>Contacto</h4>
+            <p>{DIRECCION}</p>
+            <p>Teléfono: <a href={`tel:${TELEFONO_LINK}`}>{TELEFONO}</a></p>
+            <p>Correo: <a href={`mailto:${CORREO}`}>{CORREO}</a></p>
+            <p><a href={MAPA_LINK} target="_blank" rel="noopener">Ver en Google Maps</a></p>
+          </div>
+          <div>
+            <h4>Enlaces</h4>
+            {menu.map((m) => (
+              <p><a href={link(m.ruta)}>{m.texto}</a></p>
+            ))}
+          </div>
+        </div>
+        <div class="pie-marca" aria-hidden="true">{SIGLA}</div>
+        <div class="pie-copy">
+          © {new Date().getFullYear()} {FUNDACION}. Todos los derechos reservados.
+        </div>
       </div>
     </footer>
+
+    <button class="subir" id="subir" aria-label="Volver arriba">↑</button>
+
+    <div class="lightbox" id="lightbox" aria-hidden="true">
+      <button class="lb-cerrar" id="lb-cerrar" aria-label="Cerrar">✕</button>
+      <button class="lb-nav lb-prev" id="lb-prev" aria-label="Anterior">‹</button>
+      <img id="lb-img" alt="" />
+      <button class="lb-nav lb-next" id="lb-next" aria-label="Siguiente">›</button>
+    </div>
+
+    <script>
+      // @ts-nocheck
+      const reducir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const puntero = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+      // Menú móvil
+      const boton = document.getElementById("hamburguesa");
+      const menu = document.getElementById("menu");
+      boton.addEventListener("click", () => {
+        const abierto = menu.classList.toggle("abierto");
+        boton.setAttribute("aria-expanded", String(abierto));
+      });
+
+      // Scroll: progreso, sombra del menú, botón subir
+      const header = document.getElementById("encabezado");
+      const progreso = document.getElementById("progreso");
+      const subir = document.getElementById("subir");
+      const alScroll = () => {
+        const y = window.scrollY;
+        const total = document.documentElement.scrollHeight - window.innerHeight;
+        progreso.style.width = (total > 0 ? (y / total) * 100 : 0) + "%";
+        header.classList.toggle("sombra", y > 10);
+        subir.classList.toggle("visible-btn", y > 700);
+      };
+      window.addEventListener("scroll", alScroll, { passive: true });
+      alScroll();
+      subir.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+      // Aparición al hacer scroll
+      const observador = new IntersectionObserver(
+        (entradas) => {
+          entradas.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add("visible");
+              observador.unobserve(e.target);
+            }
+          });
+        },
+        { threshold: 0.12 }
+      );
+      document
+        .querySelectorAll(".reveal, .reveal-izq, .reveal-der, .reveal-zoom")
+        .forEach((el) => observador.observe(el));
+
+      // Video opcional de la portada: si el archivo no existe, se quita y quedan las fotos
+      const video = document.querySelector(".arco video");
+      if (video) {
+        const fuente = video.querySelector("source");
+        fuente.addEventListener("error", () => video.remove());
+        if (reducir) video.pause();
+      }
+
+      // Parallax suave en elementos decorativos
+      const decoraciones = document.querySelectorAll("[data-parallax]");
+      if (decoraciones.length && !reducir) {
+        window.addEventListener(
+          "scroll",
+          () => {
+            decoraciones.forEach((el) => {
+              const v = Number(el.dataset.parallax);
+              el.style.translate = `0 ${window.scrollY * v}px`;
+            });
+          },
+          { passive: true }
+        );
+      }
+
+      // Efectos que solo tienen sentido con mouse
+      if (puntero && !reducir) {
+        // Botones magnéticos
+        document.querySelectorAll("[data-magnetico]").forEach((el) => {
+          el.addEventListener("mousemove", (e) => {
+            const r = el.getBoundingClientRect();
+            const x = (e.clientX - r.left - r.width / 2) * 0.25;
+            const y = (e.clientY - r.top - r.height / 2) * 0.35;
+            el.style.translate = `${x}px ${y}px`;
+          });
+          el.addEventListener("mouseleave", () => (el.style.translate = "0 0"));
+        });
+
+        // Inclinación 3D de la portada
+        const visual = document.querySelector(".hero-visual");
+        if (visual) {
+          visual.addEventListener("mousemove", (e) => {
+            const r = visual.getBoundingClientRect();
+            const x = (e.clientX - r.left) / r.width - 0.5;
+            const y = (e.clientY - r.top) / r.height - 0.5;
+            visual.style.transform = `perspective(900px) rotateX(${-y * 8}deg) rotateY(${x * 10}deg)`;
+          });
+          visual.addEventListener("mouseleave", () => (visual.style.transform = ""));
+        }
+
+        // Aro que sigue al cursor
+        const aro = document.getElementById("aro");
+        let x = 0, y = 0, ax = 0, ay = 0;
+        window.addEventListener("mousemove", (e) => {
+          x = e.clientX;
+          y = e.clientY;
+          aro.style.opacity = 1;
+        });
+        const mover = () => {
+          ax += (x - ax) * 0.18;
+          ay += (y - ay) * 0.18;
+          aro.style.transform = `translate(${ax}px, ${ay}px) translate(-50%, -50%)`;
+          requestAnimationFrame(mover);
+        };
+        mover();
+        document.addEventListener("mouseover", (e) => {
+          aro.classList.toggle("grande", !!e.target.closest("a, button, [data-lightbox]"));
+        });
+      }
+
+      // Galería deslizable: flechas y arrastre con el mouse
+      const car = document.querySelector(".carrusel");
+      if (car) {
+        document.querySelectorAll("[data-dir]").forEach((b) =>
+          b.addEventListener("click", () =>
+            car.scrollBy({ left: Number(b.dataset.dir) * 460, behavior: "smooth" })
+          )
+        );
+        let presionado = false, inicioX = 0, inicioScroll = 0, movido = false;
+        car.addEventListener("mousedown", (e) => {
+          presionado = true;
+          movido = false;
+          inicioX = e.pageX;
+          inicioScroll = car.scrollLeft;
+          car.style.scrollSnapType = "none";
+        });
+        window.addEventListener("mouseup", () => {
+          if (!presionado) return;
+          presionado = false;
+          car.style.scrollSnapType = "";
+        });
+        car.addEventListener("mousemove", (e) => {
+          if (!presionado) return;
+          const dx = e.pageX - inicioX;
+          if (Math.abs(dx) > 5) movido = true;
+          car.scrollLeft = inicioScroll - dx;
+        });
+        car.addEventListener(
+          "click",
+          (e) => {
+            if (movido) {
+              e.stopPropagation();
+              e.preventDefault();
+              movido = false;
+            }
+          },
+          true
+        );
+      }
+
+      // Visor de fotos
+      const fotos = Array.from(document.querySelectorAll("[data-lightbox]"));
+      const lb = document.getElementById("lightbox");
+      const lbImg = document.getElementById("lb-img");
+      let idx = 0;
+      const mostrar = (i) => {
+        idx = (i + fotos.length) % fotos.length;
+        lbImg.src = fotos[idx].src;
+        lbImg.alt = fotos[idx].alt;
+      };
+      const cerrar = () => lb.classList.remove("abierto");
+      fotos.forEach((f, i) =>
+        f.addEventListener("click", () => {
+          mostrar(i);
+          lb.classList.add("abierto");
+        })
+      );
+      document.getElementById("lb-cerrar").addEventListener("click", cerrar);
+      document.getElementById("lb-prev").addEventListener("click", () => mostrar(idx - 1));
+      document.getElementById("lb-next").addEventListener("click", () => mostrar(idx + 1));
+      lb.addEventListener("click", (e) => { if (e.target === lb) cerrar(); });
+      document.addEventListener("keydown", (e) => {
+        if (!lb.classList.contains("abierto")) return;
+        if (e.key === "Escape") cerrar();
+        if (e.key === "ArrowRight") mostrar(idx + 1);
+        if (e.key === "ArrowLeft") mostrar(idx - 1);
+      });
+    </script>
   </body>
 </html>
-
-<style is:global>
-  :root {
-    --color-principal: #1e5aa8;
-    --color-oscuro: #12365f;
-    --color-fondo: #f5f7fb;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: var(--color-fondo);
-    color: #222;
-    line-height: 1.6;
-  }
-  .contenedor { max-width: 1000px; margin: 0 auto; padding: 0 1rem; }
-  header { background: var(--color-principal); }
-  .barra {
-    display: flex; flex-wrap: wrap; align-items: center;
-    justify-content: space-between; gap: .5rem; padding: .8rem 1rem;
-  }
-  .marca { color: #fff; font-weight: 700; font-size: 1.3rem; text-decoration: none; }
-  nav { display: flex; flex-wrap: wrap; gap: 1rem; }
-  nav a { color: #fff; text-decoration: none; }
-  nav a:hover { text-decoration: underline; }
-  main { padding-top: 2rem; padding-bottom: 3rem; min-height: 60vh; }
-  h1 { color: var(--color-oscuro); }
-  .tarjetas { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-  .tarjeta { background: #fff; border-radius: 8px; padding: 1rem; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
-  footer { background: var(--color-oscuro); color: #fff; text-align: center; padding: 1rem 0; }
-</style>

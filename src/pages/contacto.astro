@@ -1,87 +1,124 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import Redes from "../components/Redes.astro";
+import { link } from "../utils/rutas.js";
+import { DIRECCION, TELEFONO, TELEFONO_LINK, CORREO, MAPA_EMBED, MAPA_LINK } from "../data/colegio.js";
+
 const ACCESS_KEY = "8a11506b-4060-47a6-abf0-a4348c8bf4b9";
 ---
-<Layout title="Contacto">
-  <h1>Contacto</h1>
-  <p>
-    Escríbenos tus sugerencias, preguntas o comentarios. Tu mensaje llegará
-    directamente a la persona encargada.
-  </p>
+<Layout
+  title="Contacto"
+  banner="Contacto"
+  subtitulo="Estamos ubicados en el barrio Manuela Beltrán, listos para atenderte."
+  imagen="images/colegio/foto11.jpg"
+>
+  <div class="contacto-grid">
+    <form id="form-contacto" class="tarjeta formulario reveal-izq">
+      <h2 style="margin:0">Escríbenos</h2>
+      <p style="margin:0">Tu mensaje llegará directamente a la persona encargada.</p>
 
-  <form id="form-contacto" class="tarjeta formulario">
-    <input type="hidden" name="access_key" value={ACCESS_KEY} />
-    <input type="hidden" name="subject" value="Nuevo mensaje desde la web del colegio" />
-    <input type="hidden" name="from_name" value="Web del colegio" />
-    <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off" />
+      <input type="hidden" name="access_key" value={ACCESS_KEY} />
+      <input type="hidden" name="subject" value="Nuevo mensaje desde la web del colegio" />
+      <input type="hidden" name="from_name" value="Web del colegio" />
+      <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off" />
 
-    <label>
-      Nombre
-      <input type="text" name="name" required/>
-    </label>
+      <label>
+        Nombre (opcional)
+        <input type="text" name="name" />
+      </label>
 
-    <label>
-      Correo electrónico (opcional, solo si quieres que te respondamos)
-      <input type="email" name="email" />
-    </label>
+      <label>
+        Correo electrónico (opcional, solo si quieres que te respondamos)
+        <input type="email" name="email" />
+      </label>
 
-    <label>
-      Tipo de mensaje
-      <select name="tipo">
-        <option>Sugerencia</option>
-        <option>Pregunta</option>
-        <option>Queja o reclamo</option>
-        <option>Otro</option>
-      </select>
-    </label>
+      <label>
+        Tipo de mensaje
+        <select name="tipo">
+          <option>Sugerencia</option>
+          <option>Pregunta</option>
+          <option>Queja o reclamo</option>
+          <option>Otro</option>
+        </select>
+      </label>
 
-    <label>
-      Mensaje
-      <textarea name="message" rows="6" required></textarea>
-    </label>
+      <label>
+        Mensaje
+        <textarea name="message" rows="6" required></textarea>
+      </label>
 
-    <button type="submit" class="boton">Enviar mensaje</button>
-    <p id="estado" role="status"></p>
-  </form>
+      <button type="submit" class="boton">Enviar mensaje <span class="flecha">→</span></button>
+      <p id="estado" role="status"></p>
+    </form>
 
-  <h2>Otros datos de contacto</h2>
-  <p>Dirección: (escribir dirección del colegio)</p>
-  <p>Teléfono: (escribir teléfono)</p>
-  <p>Correo: (escribir correo institucional)</p>
-  <!-- Opcional: botón de WhatsApp. Cambia el número (57 + número, sin espacios ni +) -->
-  <p>
-    <a class="boton" href="https://wa.me/573161061273" target="_blank" rel="noopener">
-      Escríbenos por WhatsApp
-    </a>
+    <div class="reveal-der">
+      <figure class="foto-tarjeta">
+        <img src={link("images/colegio/foto11.jpg")} alt="Instituto Los Ángeles de Dios" loading="lazy" />
+        <figcaption>Estamos listos para atenderte</figcaption>
+      </figure>
+
+      <div class="info-card verde">
+        <ul class="info-lista">
+          <li>
+            <span class="info-icono">📍</span>
+            <div><strong>Dirección</strong>{DIRECCION}</div>
+          </li>
+          <li>
+            <span class="info-icono">📞</span>
+            <div><strong>Teléfono</strong><a href={`tel:${TELEFONO_LINK}`}>{TELEFONO}</a></div>
+          </li>
+          <li>
+            <span class="info-icono">✉️</span>
+            <div><strong>Correo</strong><a href={`mailto:${CORREO}`}>{CORREO}</a></div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="info-card sol">
+        <strong style="font-family:var(--titulos);font-size:1.3rem">También por aquí</strong>
+        <p style="margin:.4rem 0 1rem">Escríbenos por WhatsApp o síguenos en redes.</p>
+        <a class="boton" href={`https://wa.me/${TELEFONO_LINK.replace("+", "")}`} target="_blank" rel="noopener">WhatsApp <span class="flecha">→</span></a>
+        <Redes />
+      </div>
+    </div>
+  </div>
+
+  <div class="mapa reveal-zoom">
+    <iframe
+      src={MAPA_EMBED}
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade"
+      title="Ubicación del Instituto Los Ángeles de Dios"
+    ></iframe>
+  </div>
+  <p class="centrado" style="margin-top:1.4rem">
+    <a class="boton boton-linea" href={MAPA_LINK} target="_blank" rel="noopener">Abrir en Google Maps <span class="flecha">→</span></a>
   </p>
 </Layout>
 
 <style>
-  .formulario { display: grid; gap: 1rem; max-width: 600px; }
-  .formulario label { display: grid; gap: 0.3rem; font-weight: 600; }
+  .formulario { display: grid; gap: 1rem; padding: 2rem; }
+  .formulario label { display: grid; gap: 0.35rem; font-weight: 700; }
   .formulario input[type="text"],
   .formulario input[type="email"],
   .formulario select,
   .formulario textarea {
     font: inherit;
-    padding: 0.6rem;
-    border: 1px solid #bbb;
-    border-radius: 6px;
+    padding: 0.8rem 1rem;
+    border: 2px solid #d8d2c2;
+    border-radius: 16px;
+    background: #fff;
     font-weight: 400;
+    transition: border-color 0.2s, box-shadow 0.2s;
   }
-  .boton {
-    background: var(--color-principal);
-    color: #fff;
-    padding: 0.6rem 1.2rem;
-    border: 0;
-    border-radius: 6px;
-    text-decoration: none;
-    font: inherit;
-    cursor: pointer;
-    display: inline-block;
+  .formulario input:focus,
+  .formulario select:focus,
+  .formulario textarea:focus {
+    outline: none;
+    border-color: var(--verde);
+    box-shadow: 0 0 0 4px rgba(10, 92, 69, 0.18);
   }
-  .boton:hover { background: var(--color-oscuro); }
-  .boton:disabled { opacity: 0.6; cursor: wait; }
+  #estado { margin: 0; font-weight: 700; }
 </style>
 
 <script>
