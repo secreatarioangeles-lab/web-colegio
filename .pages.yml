@@ -77,4 +77,27 @@ content:
         required: true
         options:
           media: documentos
-          extensions: [pdf]
+
+  - name: mantenimiento
+    label: Modo mantenimiento
+    type: file
+    path: mantenimiento/config.json
+    fields:
+      - name: activo
+        label: Activar modo mantenimiento (oculta el sitio)
+        type: boolean
+      - name: titulo
+        label: Título
+        type: string
+      - name: mensaje
+        label: Mensaje
+        type: text
+      - name: regreso
+        label: Cuándo volvemos (opcional)
+        type: string
+      - name: telefono
+        label: Teléfono que se muestra
+        type: string
+      - name: correo
+        label: Correo que se muestra
+        type: string

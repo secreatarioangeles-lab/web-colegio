@@ -1,4 +1,3 @@
-
 name: Deploy to GitHub Pages
 
 on:
@@ -18,10 +17,27 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Build
+      - name: Leer modo mantenimiento
+        id: modo
+        run: |
+          ACTIVO=$(node -e "try { const c = JSON.parse(require('fs').readFileSync('mantenimiento/config.json', 'utf8')); console.log(c.activo === true ? 'true' : 'false'); } catch (e) { console.log('false'); }")
+          echo "activo=$ACTIVO" >> "$GITHUB_OUTPUT"
+
+      - name: Build del sitio
+        if: steps.modo.outputs.activo != 'true'
         uses: withastro/action@v3
         with:
           node-version: 24
+
+      - name: Generar página de mantenimiento
+        if: steps.modo.outputs.activo == 'true'
+        run: node mantenimiento/generar.mjs
+
+      - name: Subir página de mantenimiento
+        if: steps.modo.outputs.activo == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: mantenimiento/dist
 
   deploy:
     needs: build
