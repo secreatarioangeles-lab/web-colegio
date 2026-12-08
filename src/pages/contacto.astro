@@ -1,7 +1,114 @@
 ---
 import Layout from "../layouts/Layout.astro";
+const ACCESS_KEY = "8a11506b-4060-47a6-abf0-a4348c8bf4b9";
 ---
 <Layout title="Contacto">
   <h1>Contacto</h1>
-  <p>Aquí irá el formulario de sugerencias y los datos de contacto.</p>
+  <p>
+    Escríbenos tus sugerencias, preguntas o comentarios. Tu mensaje llegará
+    directamente a la persona encargada.
+  </p>
+
+  <form id="form-contacto" class="tarjeta formulario">
+    <input type="hidden" name="access_key" value={ACCESS_KEY} />
+    <input type="hidden" name="subject" value="Nuevo mensaje desde la web del colegio" />
+    <input type="hidden" name="from_name" value="Web del colegio" />
+    <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off" />
+
+    <label>
+      Nombre
+      <input type="text" name="name" required/>
+    </label>
+
+    <label>
+      Correo electrónico (opcional, solo si quieres que te respondamos)
+      <input type="email" name="email" />
+    </label>
+
+    <label>
+      Tipo de mensaje
+      <select name="tipo">
+        <option>Sugerencia</option>
+        <option>Pregunta</option>
+        <option>Queja o reclamo</option>
+        <option>Otro</option>
+      </select>
+    </label>
+
+    <label>
+      Mensaje
+      <textarea name="message" rows="6" required></textarea>
+    </label>
+
+    <button type="submit" class="boton">Enviar mensaje</button>
+    <p id="estado" role="status"></p>
+  </form>
+
+  <h2>Otros datos de contacto</h2>
+  <p>Dirección: (escribir dirección del colegio)</p>
+  <p>Teléfono: (escribir teléfono)</p>
+  <p>Correo: (escribir correo institucional)</p>
+  <!-- Opcional: botón de WhatsApp. Cambia el número (57 + número, sin espacios ni +) -->
+  <p>
+    <a class="boton" href="https://wa.me/573161061273" target="_blank" rel="noopener">
+      Escríbenos por WhatsApp
+    </a>
+  </p>
 </Layout>
+
+<style>
+  .formulario { display: grid; gap: 1rem; max-width: 600px; }
+  .formulario label { display: grid; gap: 0.3rem; font-weight: 600; }
+  .formulario input[type="text"],
+  .formulario input[type="email"],
+  .formulario select,
+  .formulario textarea {
+    font: inherit;
+    padding: 0.6rem;
+    border: 1px solid #bbb;
+    border-radius: 6px;
+    font-weight: 400;
+  }
+  .boton {
+    background: var(--color-principal);
+    color: #fff;
+    padding: 0.6rem 1.2rem;
+    border: 0;
+    border-radius: 6px;
+    text-decoration: none;
+    font: inherit;
+    cursor: pointer;
+    display: inline-block;
+  }
+  .boton:hover { background: var(--color-oscuro); }
+  .boton:disabled { opacity: 0.6; cursor: wait; }
+</style>
+
+<script>
+  // @ts-nocheck
+  const form = document.getElementById("form-contacto");
+  const estado = document.getElementById("estado");
+  const boton = form.querySelector("button");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    boton.disabled = true;
+    estado.textContent = "Enviando...";
+    try {
+      const res = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        body: new FormData(form),
+      });
+      const data = await res.json();
+      if (data.success) {
+        estado.textContent = "¡Gracias! Tu mensaje fue enviado.";
+        form.reset();
+      } else {
+        estado.textContent = "No se pudo enviar. Inténtalo de nuevo.";
+      }
+    } catch (err) {
+      estado.textContent = "Error de conexión. Inténtalo de nuevo.";
+    }
+    boton.disabled = false;
+  });
+</script>
