@@ -5,6 +5,12 @@ media:
     output: /images/actividades
     rename: safe
     extensions: [jpg, jpeg, png, webp]
+  - name: documentos
+    label: Archivos PDF
+    input: public/documentos
+    output: /documentos
+    rename: safe
+    extensions: [pdf]
 
 content:
   - name: actividades
@@ -38,3 +44,37 @@ content:
         type: rich-text
         options:
           media: false
+
+  - name: documentos
+    label: Documentos
+    type: collection
+    path: src/content/documentos
+    filename: "{primary}.md"
+    view:
+      fields: [titulo, categoria, fecha]
+      default: { sort: fecha, order: desc }
+    fields:
+      - name: titulo
+        label: Título
+        type: string
+        required: true
+      - name: categoria
+        label: Categoría
+        type: select
+        required: true
+        options:
+          values: ["DIAN", "Secretaría de Educación", "Institucionales", "Otros"]
+      - name: fecha
+        label: Fecha
+        type: date
+        required: true
+      - name: descripcion
+        label: Descripción corta
+        type: text
+      - name: archivo
+        label: Archivo PDF
+        type: file
+        required: true
+        options:
+          media: documentos
+          extensions: [pdf]

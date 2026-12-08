@@ -1,7 +1,64 @@
 ---
+import { getCollection } from "astro:content";
 import Layout from "../layouts/Layout.astro";
+import { link } from "../utils/rutas.js";
+
+const docs = (await getCollection("documentos")).sort(
+  (a, b) => b.data.fecha.valueOf() - a.data.fecha.valueOf()
+);
+
+const grupos: Record<string, typeof docs> = {};
+for (const d of docs) {
+  (grupos[d.data.categoria] ??= []).push(d);
+}
+
+const fmt = (d: Date) =>
+  d.toLocaleDateString("es-CO", { dateStyle: "long", timeZone: "UTC" });
 ---
 <Layout title="Documentos">
   <h1>Documentos</h1>
-  <p>Aquí se podrán ver y descargar los archivos PDF.</p>
+  <p>Aquí puedes ver y descargar los documentos oficiales del colegio.</p>
+
+  {docs.length === 0 && <p>Aún no hay documentos publicados.</p>}
+
+  {Object.entries(grupos).map(([categoria, items]) => (
+    <section>
+      <h2>{categoria}</h2>
+      {items.map((d) => (
+        <div class="tarjeta doc">
+          <div>
+            <h3>{d.data.titulo}</h3>
+            <small>{fmt(d.data.fecha)}</small>
+            {d.data.descripcion && <p>{d.data.descripcion}</p>}
+          </div>
+          <div class="acciones">
+            <a class="boton" href={link(d.data.archivo)} target="_blank" rel="noopener">Ver</a>
+            <a class="boton" href={link(d.data.archivo)} download>Descargar</a>
+          </div>
+        </div>
+      ))}
+    </section>
+  ))}
 </Layout>
+
+<style>
+  .doc {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 0.8rem;
+  }
+  .doc h3 { margin: 0 0 0.2rem; }
+  .doc p { margin: 0.3rem 0 0; }
+  .acciones { display: flex; gap: 0.5rem; }
+  .boton {
+    background: var(--color-principal);
+    color: #fff;
+    padding: 0.4rem 0.9rem;
+    border-radius: 6px;
+    text-decoration: none;
+  }
+  .boton:hover { background: var(--color-oscuro); }
+</style>

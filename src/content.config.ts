@@ -12,4 +12,15 @@ const actividades = defineCollection({
   }),
 });
 
-export const collections = { actividades };
+const documentos = defineCollection({
+  loader: glob({ base: "./src/content/documentos", pattern: "**/*.md" }),
+  schema: z.object({
+    titulo: z.string(),
+    fecha: z.coerce.date(),
+    categoria: z.string().default("Otros"),
+    descripcion: z.string().optional(),
+    archivo: z.string(),
+  }),
+});
+
+export const collections = { actividades, documentos };
