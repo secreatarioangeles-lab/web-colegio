@@ -29,8 +29,8 @@ await mkdir("mantenimiento/dist", { recursive: true });
 await writeFile("mantenimiento/dist/index.html", html);
 await writeFile("mantenimiento/dist/404.html", html); // cualquier dirección muestra el aviso
 try {
-  await copyFile("mantenimiento/logo.png", "mantenimiento/dist/logo.png");
+  await copyFile("mantenimiento/favicon.ico", "mantenimiento/dist/favicon.ico");
 } catch {
-  // sin logo, la página funciona igual
+  // sin ícono, la página funciona igual
 }
 console.log("Página de mantenimiento generada en mantenimiento/dist");
